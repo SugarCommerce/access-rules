@@ -378,6 +378,7 @@ final class MatchingTest extends TestCase {
 				'login'      => '',
 				'country'    => '',
 				'user_agent' => '',
+				'asn'        => '',
 				'network'    => 'vpn',
 			],
 			$this->rules->who( [ 'ip' => '203.0.113.9' ], 'vpn' )

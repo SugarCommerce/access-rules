@@ -1,8 +1,8 @@
 # Access Rules
 
 Block a visitor, or always let one in, by IP address or range, email
-address, provider or ending, username, country or browser signature -- with
-the storage left to your plugin.
+address, provider or ending, username, network (ASN), country or browser
+signature -- with the storage left to your plugin.
 
 ## What it does
 
@@ -28,9 +28,10 @@ sugarcommerce/network's; what a rule means is here.
 * IP addresses, ranges (`/24`, `203.0.113.*`, `a-b`) and, optionally, fingerprints made by your own hash
 * Email addresses, providers with their subdomains, endings, or all four in one box
 * Usernames, countries (your list, sugarcommerce/geo's by default) and browser signatures
+* Networks by their autonomous system number (`AS15169`), for a plugin that knows a visitor's network
 * An allow beats a block; the most particular rule is the one named
-* A type that can only block -- a country, a browser signature -- cannot be allowed
-* Refuses a range too wide to be meant, the server's own address, a signature too short or too ordinary
+* A type that can only block -- a network, a country, a browser signature -- cannot be allowed
+* Refuses a range too wide to be meant, the server's own address, a signature too short or too ordinary, a private or reserved network
 * Refuses a block that would lock out whoever is adding it, unless they are always allowed
 * A check is one indexed lookup and a cached handful of patterns, never a walk of the list
 * Words in the `sugarcommerce` text domain, every one replaceable; error codes and hook names your own
@@ -115,8 +116,27 @@ The built-in kinds, most particular first:
 | `tld` | `xyz` | every address ending `.xyz` | an IP, `python-requests` |
 | `email_pattern` | any of the four | as `Email::matches_pattern()` | not a pattern; not offered unless named |
 | `ip` | `203.0.113.9`, `203.0.113.0/24`, `203.*.113.9`, `a-b` | that address or what is inside | wider than a /8 (IPv4) or /16 (IPv6), a span over 16,777,216, the server itself |
+| `asn` | `AS15169` | that `asn` (`AS15169`, `15169`, `AS15169 Google LLC`); not offered unless named | not a number up to 4294967295; a private or reserved one (below) |
 | `country` | `GB` | that `country` | a code or name not in the list |
 | `user_agent` | `python-requests` | any signature containing it | under 4 characters, anything an ordinary browser says |
+
+`email_pattern` and `asn` are not among the defaults. A visitor's network
+has to come from somewhere -- sugarcommerce/ip-lookup, a header Cloudflare
+adds -- so only a plugin that has a source offers it, and hands it over as
+`$who['asn']`. Unknown is `''`, and matches no rule: a failed lookup never
+blocks anybody.
+
+A network is typed `AS15169`, `as15169`, `AS 15169` or `15169` and kept as
+`AS15169`, the way sugarcommerce/ip-lookup's `Result::get_asn()` writes it.
+A number no public network has is refused (`asn_reserved`): 0 (RFC 7607),
+23456 (AS_TRANS, RFC 6793), 64496-64511 and 65536-65551 (documentation, RFC
+5398), 64512-65534 and 4200000000-4294967294 (private use, RFC 6996), 65535
+and 4294967295 (RFC 7300), and 65552-131071, which IANA holds reserved. AS112
+is real and allowed. A network can only be blocked: an allow beats every
+block, and a plugin's lockouts and country rules too, and a network is a
+hosting company anybody can rent a server from or a carrier with millions on
+it. A pasted `AS15169`, or a bare number where the plugin offers networks, is
+detected as one.
 
 A plugin chooses its types and their order with `types`, renames one by
 its kind, and overrides any key:
@@ -149,8 +169,8 @@ for a box that takes a list.
 
 ## Matching
 
-`$who` is the visitor: `ip`, `email`, `login`, `country` and `user_agent`,
-and whatever a type of your own reads. `who()` fills in the missing keys
+`$who` is the visitor: `ip`, `email`, `login`, `country`, `user_agent` and
+`asn`, and whatever a type of your own reads. `who()` fills in the missing keys
 and runs `{context}_rule_who`.
 
 * `check( $who, $stage )` -- the block that covers them, unless an allow does
@@ -168,8 +188,8 @@ in, `mail.shady.example` before `shady.example`.
 
 | Setting | Default | |
 |---|---|---|
-| `words` | Words::defaults() | sentences by key; `self_ip`, `self_email`, `self_login`, `self_user_agent` fall back to `self` |
-| `code_prefix` | `{context}_rule_` | an error is coded with this and the reason: `not_ip`, `range_too_wide`, `self`, `exists` |
+| `words` | Words::defaults() | sentences by key; `self_ip`, `self_email`, `self_login`, `self_user_agent`, `self_asn` fall back to `self` |
+| `code_prefix` | `{context}_rule_` | an error is coded with this and the reason: `not_ip`, `range_too_wide`, `not_asn`, `asn_reserved`, `self`, `exists` |
 | `codes` | none | a whole code for a reason |
 | `hooks` | `{context}_rule_types` and the rest | a name of your own for any of them |
 | `max_length` | 150 | the longest stored value |
@@ -191,8 +211,8 @@ in, `mail.shady.example` before `shady.example`.
 * `src/Types.php`: the registry; reading a pasted line is in
   `src/Traits/Types/Detecting.php`.
 * `src/Types/`: each built-in kind's reading and guards (`Addresses`,
-  `Emails`, `Countries`, `Usernames`, `Agents`), and `Builtin`, their
-  definitions.
+  `Emails`, `Countries`, `Usernames`, `Networks`, `Agents`), and `Builtin`,
+  their definitions.
 * `src/Store.php`, `src/Stores/Memory.php`, `src/Rule.php`,
   `src/Refusal.php` and `src/Words.php`.
 
@@ -203,6 +223,7 @@ in, `mail.shady.example` before `shady.example`.
 * A browser signature under four characters, or found in an ordinary browser's, is refused
 * A block on the person adding it -- their email, provider, address, browser, account -- is refused, unless they are always allowed
 * A country or a browser signature can only block: anybody can send one
+* A network can only block, and one no public network has is refused; an unknown network matches nothing
 * A lookup is lenient where a rule is strict, so an address too odd to store still has its provider checked
 * A value longer than the store keeps is refused, never cut short into a rule that matches nobody
 

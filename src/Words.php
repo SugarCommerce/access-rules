@@ -19,9 +19,9 @@ namespace SugarCommerce\AccessRules;
  * "your shop". A plugin hands its own in as `words`, any key it likes,
  * and those are used first; a key it leaves out is said in these.
  *
- * Some keys fall back to another: `self_ip`, `self_email`, `self_login` and
- * `self_user_agent` to `self`, so a plugin that says one sentence for all
- * of them sets `self` alone.
+ * Some keys fall back to another: `self_ip`, `self_email`, `self_login`,
+ * `self_user_agent` and `self_asn` to `self`, so a plugin that says one
+ * sentence for all of them sets `self` alone.
  *
  * @since 1.0.0
  */
@@ -51,6 +51,8 @@ final class Words {
 			/* translators: %d: the fewest characters a rule may have. */
 			'agent_short'       => __( 'That is too short: it would match far more than you mean. Enter at least %d characters, such as python-requests.', 'sugarcommerce' ),
 			'agent_ordinary'    => __( 'Ordinary browsers say that about themselves, so this would stop real visitors. Enter something only the bot says, such as python-requests or curl/.', 'sugarcommerce' ),
+			'not_asn'           => __( 'That is not a network number. Enter an ASN such as AS14061, or the number alone.', 'sugarcommerce' ),
+			'asn_reserved'      => __( 'That network number is private or reserved, so nobody arrives from it. Enter a public one such as AS14061.', 'sugarcommerce' ),
 			'not_country'       => __( 'That is not a country. Enter its name or its two-letter code, such as GB.', 'sugarcommerce' ),
 			'not_username'      => __( 'Choose an account, or enter a username.', 'sugarcommerce' ),
 			/* translators: %s: the kind of rule, in lower case, such as "postcode". */
@@ -61,6 +63,7 @@ final class Words {
 			'self_email'        => __( 'That would block your own email address.', 'sugarcommerce' ),
 			'self_login'        => __( 'That would block your own account.', 'sugarcommerce' ),
 			'self_user_agent'   => __( 'That would block the browser you are using right now.', 'sugarcommerce' ),
+			'self_asn'          => __( 'That would block the network you are connected through right now.', 'sugarcommerce' ),
 			'exists'            => __( 'That rule is there already.', 'sugarcommerce' ),
 			'not_saved'         => __( 'That could not be saved. Please try again.', 'sugarcommerce' ),
 		];

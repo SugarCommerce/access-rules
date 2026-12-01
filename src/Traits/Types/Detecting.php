@@ -30,7 +30,8 @@ trait Detecting {
 	 * `@` in the middle, and only an address parses as one. After that it
 	 * is how the line was written -- two capital letters is how a country
 	 * code is written and `uk` or `.uk` is how an ending is -- so `IO` is
-	 * the British Indian Ocean Territory and `io` is the ending.
+	 * the British Indian Ocean Territory and `io` is the ending. `AS15169`
+	 * is a network.
 	 *
 	 * @param string $line One line, as pasted.
 	 *
@@ -50,6 +51,12 @@ trait Detecting {
 			// and refused for what it would do, which should be said as
 			// that and not as "this is not an email ending".
 			self::looks_like_ip( $line )                      => 'ip',
+
+			// A network: `AS` and a number is nothing else, and a bare
+			// number is no email ending, so it is one too -- where the
+			// plugin offers networks.
+			1 === preg_match( '/^AS\s?\d+$/iD', $line )       => 'asn',
+			ctype_digit( $line ) && '' !== $this->key_for( 'asn' ) => 'asn',
 			1 === preg_match( '/^[A-Z]{2}$/', $line )         => 'country',
 
 			// A country by its name. No ending is spelt like one, and

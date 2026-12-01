@@ -73,7 +73,7 @@ final class Rules {
 	 *
 	 * @since 1.0.0
 	 */
-	public const array VISITOR = [ 'ip', 'email', 'login', 'country', 'user_agent' ];
+	public const array VISITOR = [ 'ip', 'email', 'login', 'country', 'user_agent', 'asn' ];
 
 	/**
 	 * The registry.
@@ -214,9 +214,9 @@ final class Rules {
 	/**
 	 * A visitor, with every key a built-in type reads.
 	 *
-	 * `ip`, `email`, `login`, `country` and `user_agent`, '' for what is not
-	 * known, through the `{context}_rule_who` filter, where a type of the
-	 * plugin's own learns what it reads.
+	 * `ip`, `email`, `login`, `country`, `user_agent` and `asn`, '' for what
+	 * is not known, through the `{context}_rule_who` filter, where a type of
+	 * the plugin's own learns what it reads.
 	 *
 	 * @param array<string, mixed> $who  What is known.
 	 * @param mixed                ...$args Handed on to the filter.

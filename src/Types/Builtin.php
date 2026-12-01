@@ -21,7 +21,8 @@ use SugarCommerce\Network\Email;
  * domain and its readers wired to the plugin's settings.
  *
  * In the order a match asks them, which runs from one person to a whole
- * country: the most particular rule that covers somebody is the one named.
+ * network and then a country: the most particular rule that covers
+ * somebody is the one named.
  *
  * @since 1.0.0
  */
@@ -31,11 +32,13 @@ final class Builtin {
 	 * Every built-in kind, most particular first.
 	 *
 	 * `email_pattern` is not among the defaults: it is the four email kinds
-	 * in one box, for a plugin that would rather offer that.
+	 * in one box, for a plugin that would rather offer that. Nor is `asn`:
+	 * a visitor's network has to come from somewhere -- a lookup service, a
+	 * header from a CDN -- and only a plugin that has one should offer it.
 	 *
 	 * @since 1.0.0
 	 */
-	public const array KINDS = [ 'email', 'username', 'domain', 'tld', 'email_pattern', 'ip', 'country', 'user_agent' ];
+	public const array KINDS = [ 'email', 'username', 'domain', 'tld', 'email_pattern', 'ip', 'asn', 'country', 'user_agent' ];
 
 	/**
 	 * The kinds a plugin gets when it names none.
@@ -113,6 +116,21 @@ final class Builtin {
 				'matches'     => static fn( string $value, array $who ): bool => (bool) Email::parse( trim( (string) ( $who['email'] ?? '' ) ) )?->matches_pattern( $value ),
 			],
 			'ip'            => self::ip( $settings ),
+			'asn'           => [
+				'label'       => __( 'Network (ASN)', 'sugarcommerce' ),
+				'plural'      => __( 'Networks (ASN)', 'sugarcommerce' ),
+				'choice'      => __( 'A network (ASN)', 'sugarcommerce' ),
+				'help'        => __( 'Every address on one network, such as a hosting company, by its number: AS14061 or 14061.', 'sugarcommerce' ),
+				'placeholder' => 'AS14061',
+				'normalize'   => [ Networks::class, 'normalize' ],
+				'keys'        => [ Networks::class, 'keys' ],
+
+				// An allow beats every block, and whatever else a plugin lets
+				// an allow past -- lockouts, country rules. A whole network is
+				// a hosting company anyone can rent a server from, or a
+				// carrier with millions on it.
+				'block_only'  => __( 'A network can only be blocked, never always allowed: everybody on it, and anybody who rents a server there, would be let in.', 'sugarcommerce' ),
+			],
 			'country'       => self::country( $settings ),
 			'user_agent'    => [
 				'label'       => __( 'Browser signature', 'sugarcommerce' ),
