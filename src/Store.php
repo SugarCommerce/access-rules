@@ -93,6 +93,25 @@ interface Store {
 	public function add( array $row ): int;
 
 	/**
+	 * Change a rule.
+	 *
+	 * Its action, type and value may all be new -- a block made an allow,
+	 * an address corrected -- and are handed over as Rules::clean() left
+	 * them, with whatever else changed. A column not in the row keeps what
+	 * it held.
+	 *
+	 * @param int                  $id  The rule.
+	 * @param array<string, mixed> $row `action`, `type` and `value`, and
+	 *                                  whatever else the plugin handed to
+	 *                                  Rules::update().
+	 *
+	 * @return bool Whether it was written: false for no such rule, or one
+	 *              a unique index refused.
+	 * @since 1.0.0
+	 */
+	public function update( int $id, array $row ): bool;
+
+	/**
 	 * Forget a rule.
 	 *
 	 * @param string $action `block` or `allow`.

@@ -64,6 +64,7 @@ final class Rules {
 		'email_key'       => '%s_rule_email_key',
 		'ordinary_agents' => '%s_ordinary_user_agents',
 		'added'           => '%s_rule_added',
+		'updated'         => '%s_rule_updated',
 		'removed'         => '%s_rule_removed',
 	];
 

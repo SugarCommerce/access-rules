@@ -154,6 +154,39 @@ final class Memory implements Store {
 	/**
 	 * {@inheritDoc}
 	 *
+	 * Refuses a change that would make it a second rule with another's
+	 * action, type and value, as a unique index would.
+	 *
+	 * @param int                  $id  The rule.
+	 * @param array<string, mixed> $row What changes.
+	 *
+	 * @return bool
+	 */
+	public function update( int $id, array $row ): bool {
+		if ( ! isset( $this->rows[ $id ] ) ) {
+			return false;
+		}
+
+		$row = array_merge( $this->rows[ $id ], $row, [ 'id' => $id ] );
+
+		$row['action'] = (string) $row['action'];
+		$row['type']   = (string) $row['type'];
+		$row['value']  = (string) $row['value'];
+
+		foreach ( $this->find( $row['action'], [ $row['type'] => [ $row['value'] ] ] ) as $rule ) {
+			if ( $rule->id !== $id ) {
+				return false;
+			}
+		}
+
+		$this->rows[ $id ] = $row;
+
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
 	 * @param string $action `block` or `allow`.
 	 * @param int    $id     The rule.
 	 *

@@ -66,6 +66,7 @@ final class Words {
 			'self_asn'          => __( 'That would block the network you are connected through right now.', 'sugarcommerce' ),
 			'exists'            => __( 'That rule is there already.', 'sugarcommerce' ),
 			'not_saved'         => __( 'That could not be saved. Please try again.', 'sugarcommerce' ),
+			'not_found'         => __( 'That rule is not there any more.', 'sugarcommerce' ),
 		];
 	}
 }

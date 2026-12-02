@@ -1,6 +1,6 @@
 <?php
 /**
- * Adding and removing rules, checked.
+ * Adding, changing and removing rules, checked.
  *
  * @package SugarCommerce\AccessRules\Traits\Rules
  * @since   1.0.0
@@ -21,7 +21,7 @@ use WP_Error;
 
 /**
  * Rules' writing half: every check between what somebody typed and a
- * rule being kept, and the hooks that announce it.
+ * rule being kept or changed, and the hooks that announce it.
  *
  * @since 1.0.0
  */
@@ -75,15 +75,23 @@ trait Adding {
 	 * that only blocks, does not lock out whoever is adding it, is not
 	 * there already, and the `{context}_clean_rule` filter takes it.
 	 *
-	 * @param array<string, mixed> $rule `action` (block by default),
-	 *                                   `type`, `value` as typed, and
-	 *                                   anything else the store keeps.
+	 * The same checks for a rule being changed, named by `$except`: it is
+	 * not "there already" because it is itself, and a change that leaves
+	 * what it matches alone -- a note, an end -- is not refused for locking
+	 * out whoever is changing it, as it would have been when it was added.
+	 * The filter is handed the rule's `id` in what was given, so it can
+	 * tell the one from the other.
+	 *
+	 * @param array<string, mixed> $rule   `action` (block by default),
+	 *                                     `type`, `value` as typed, and
+	 *                                     anything else the store keeps.
+	 * @param int                  $except The rule being changed, or 0.
 	 *
 	 * @return array<string, mixed>|WP_Error The row: `action`, `type`,
 	 *                                       `value` stored, and the rest.
 	 * @since 1.0.0
 	 */
-	public function clean( array $rule ): array|WP_Error {
+	public function clean( array $rule, int $except = 0 ): array|WP_Error {
 		$action = (string) ( $rule['action'] ?? Rule::BLOCK );
 		$type   = (string) ( $rule['type'] ?? '' );
 		$typed  = trim( (string) ( $rule['value'] ?? '' ) );
@@ -119,14 +127,18 @@ trait Adding {
 			return $this->error( 'block_only', is_string( $definition['block_only'] ) ? $definition['block_only'] : $this->word( 'block_only' ), [ 'field' => 'action' ] );
 		}
 
-		$own = Rule::BLOCK === $action ? $this->locks_out( $type, $value ) : null;
+		$own = Rule::BLOCK === $action && ! $this->unchanged( $except, $action, $type, $value ) ? $this->locks_out( $type, $value ) : null;
 
 		if ( null !== $own ) {
 			return $own;
 		}
 
-		if ( $this->store->exists( $action, $type, $value ) ) {
+		if ( $this->taken( $action, $type, $value, $except ) ) {
 			return $this->error( 'exists', $this->word( 'exists' ), [ 'field' => 'value' ] );
+		}
+
+		if ( $except > 0 ) {
+			$rule['id'] = $except;
 		}
 
 		$row = array_merge(
@@ -162,6 +174,10 @@ trait Adding {
 		}
 
 		$row['action'] = (string) ( $row['action'] ?? $action );
+
+		// Which rule it is was for the filter; the store is told by
+		// update() itself.
+		unset( $row['id'] );
 
 		return $row;
 	}
@@ -206,6 +222,74 @@ trait Adding {
 	}
 
 	/**
+	 * Change a rule, checked as adding it would be.
+	 *
+	 * What is not given keeps what it was: `[ 'note' => '…' ]` changes the
+	 * note. The action, type and value -- whichever are given -- are read
+	 * and refused exactly as add() reads and refuses them, against every
+	 * rule but this one, so a block can become an allow, or an address be
+	 * corrected, without being taken off and lost in between.
+	 *
+	 * @param string               $action  What the rule is now: `block`
+	 *                                      or `allow`.
+	 * @param int                  $id      The rule.
+	 * @param array<string, mixed> $changes What changes: `action`,
+	 *                                      `type`, `value` as typed, and
+	 *                                      anything else the store keeps.
+	 *
+	 * @return true|WP_Error True once written, or why it was refused.
+	 * @since 1.0.0
+	 */
+	public function update( string $action, int $id, array $changes ): true|WP_Error {
+		$before = $id > 0 ? $this->store->get( $action, $id ) : null;
+
+		if ( null === $before ) {
+			return $this->error( 'not_found', $this->word( 'not_found' ) );
+		}
+
+		unset( $changes['id'] );
+
+		$row = $this->clean(
+			array_merge(
+				[
+					'action' => $before->action,
+					'type'   => $before->type,
+					'value'  => $before->value,
+				],
+				$changes
+			),
+			$id
+		);
+
+		if ( $row instanceof WP_Error ) {
+			return $row;
+		}
+
+		$after = $this->store->update( $id, $row ) ? $this->store->get( (string) $row['action'], $id ) : null;
+
+		if ( null === $after ) {
+			// A unique index refused it, as add() can be refused.
+			return $this->taken( (string) $row['action'], (string) $row['type'], (string) $row['value'], $id )
+				? $this->error( 'exists', $this->word( 'exists' ), [ 'field' => 'value' ] )
+				: $this->error( 'not_saved', $this->word( 'not_saved' ) );
+		}
+
+		/**
+		 * Fires once a rule has been changed.
+		 *
+		 * @param mixed $row    The store's row for it now, or the Rule.
+		 * @param Rule  $rule   The rule now.
+		 * @param Rule  $before The rule as it was, with the row read
+		 *                      before the change.
+		 *
+		 * @since 1.0.0
+		 */
+		do_action( $this->hook( 'updated' ), $after->row(), $after, $before );
+
+		return true;
+	}
+
+	/**
 	 * Remove a rule.
 	 *
 	 * @param string $action `block` or `allow`.
@@ -232,6 +316,50 @@ trait Adding {
 		do_action( $this->hook( 'removed' ), $rule->row(), $rule );
 
 		return true;
+	}
+
+	/**
+	 * Whether another rule already says this.
+	 *
+	 * @param string $action `block` or `allow`.
+	 * @param string $type   The type.
+	 * @param string $value  The stored value.
+	 * @param int    $except A rule not to count: the one being changed.
+	 *
+	 * @return bool
+	 */
+	private function taken( string $action, string $type, string $value, int $except = 0 ): bool {
+		if ( $except < 1 ) {
+			return $this->store->exists( $action, $type, $value );
+		}
+
+		foreach ( $this->store->find( $action, [ $type => [ $value ] ] ) as $rule ) {
+			if ( $rule->id !== $except ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether a rule being changed still matches what it did.
+	 *
+	 * @param int    $id     The rule, or 0 when it is being added.
+	 * @param string $action `block` or `allow`, as it would be kept.
+	 * @param string $type   The type, as it would be kept.
+	 * @param string $value  The value, as it would be stored.
+	 *
+	 * @return bool
+	 */
+	private function unchanged( int $id, string $action, string $type, string $value ): bool {
+		if ( $id < 1 ) {
+			return false;
+		}
+
+		$before = $this->store->get( $action, $id );
+
+		return null !== $before && $before->type === $type && $before->value === $value;
 	}
 
 	/**

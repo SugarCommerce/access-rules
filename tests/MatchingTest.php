@@ -330,6 +330,10 @@ final class MatchingTest extends TestCase {
 				return $this->memory->add( $row );
 			}
 
+			public function update( int $id, array $row ): bool {
+				return $this->memory->update( $id, $row );
+			}
+
 			public function remove( string $action, int $id ): bool {
 				return $this->memory->remove( $action, $id );
 			}

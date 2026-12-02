@@ -82,10 +82,29 @@ The engine never touches storage. A store implements `Store`:
 | `get( $action, $id )` | one rule |
 | `exists( $action, $type, $value )` | whether that rule is kept already |
 | `add( $row )` | keep `action`, `type`, `value` and the rest; the id, or 0 |
+| `update( $id, $row )` | change one: a new `action`, `type`, `value` and whatever else changed; false for none, or a unique index's refusal |
 | `remove( $action, $id )` | forget one |
 
 A store leaves out a rule that has expired or is switched off. `Memory`
 keeps rules in an array, for tests and for rules read from an option.
+
+## Changing a rule
+
+```php
+$done = $rules->update( 'block', $id, [ 'note' => 'Card testing, 14 November' ] );
+$done = $rules->update( 'block', $id, [ 'action' => 'allow' ] );          // the same address, always allowed
+$done = $rules->update( 'block', $id, [ 'value' => '203.0.113.*' ] );     // read and refused as add() would
+```
+
+What is not given keeps what it was. A new action, type or value goes
+through `clean( $rule, $id )` -- every check `add()` makes, against every
+rule but this one, so a rule is never "there already" because it is
+itself. A change that leaves what the rule matches alone (a note, an end)
+is not refused for locking out whoever makes it; one that makes it cover
+them anew is. The clean filter is handed the rule's `id` in what was given.
+`true` once written, or a WP_Error: `not_found` for a rule not there under
+that action, and the rest as adding. `{context}_rule_updated` hears the
+row, the Rule now and the Rule as it was.
 
 ## Types
 
@@ -203,11 +222,12 @@ in, `mail.shady.example` before `shady.example`.
 | `{context}_rule_email_key` | filter an email as it is stored and compared -- strip a `+tag` here, and both sides are stripped |
 | `{context}_ordinary_user_agents` | filter what an ordinary browser says |
 | `{context}_rule_added`, `{context}_rule_removed` | the store's row and the Rule |
+| `{context}_rule_updated` | the store's row, the Rule, and the Rule as it was |
 
 ## Layout
 
-* `src/Rules.php`: the engine -- settings, words, matching; adding and
-  removing are in `src/Traits/Rules/Adding.php`.
+* `src/Rules.php`: the engine -- settings, words, matching; adding,
+  changing and removing are in `src/Traits/Rules/Adding.php`.
 * `src/Types.php`: the registry; reading a pasted line is in
   `src/Traits/Types/Detecting.php`.
 * `src/Types/`: each built-in kind's reading and guards (`Addresses`,
