@@ -15,6 +15,7 @@ namespace SugarCommerce\AccessRules;
 use SugarCommerce\AccessRules\Traits\Types\Detecting;
 use SugarCommerce\AccessRules\Types\Builtin;
 use SugarCommerce\AccessRules\Types\Emails;
+use SugarCommerce\Text\Text;
 use WP_Error;
 
 /**
@@ -409,7 +410,7 @@ final class Types {
 			return null;
 		}
 
-		$label = (string) ( $type['label'] ?? ucfirst( str_replace( [ '_', '-' ], ' ', $key ) ) );
+		$label = (string) ( $type['label'] ?? Text::humanize( $key ) );
 
 		$type += [
 			'kind'        => $key,

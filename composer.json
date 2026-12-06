@@ -21,7 +21,8 @@
   "require": {
     "php": ">=8.3",
     "sugarcommerce/geo": "dev-main",
-    "sugarcommerce/network": "dev-main"
+    "sugarcommerce/network": "dev-main",
+    "sugarcommerce/text": "dev-main"
   },
   "require-dev": {
     "phpcompatibility/phpcompatibility-wp": "^2.1",
@@ -47,6 +48,20 @@
     {
       "type": "path",
       "url": "../plugin",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../support",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../text",
       "options": {
         "symlink": false
       }
