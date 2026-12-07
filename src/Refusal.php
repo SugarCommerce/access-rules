@@ -25,7 +25,7 @@ namespace SugarCommerce\AccessRules;
 final class Refusal {
 
 	/**
-	 * Why.
+	 * Say why a value was refused.
 	 *
 	 * @param string $reason The end of the code: `not_ip`, `range_too_wide`.
 	 * @param string $word   The sentence's key in Words, when it is not the

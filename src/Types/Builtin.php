@@ -173,6 +173,7 @@ final class Builtin {
 	 *                                       `( string $value ): bool`.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function ip( array $settings ): array {
 		$hash = is_callable( $settings['fingerprint'] ?? null ) ? $settings['fingerprint'] : null;
@@ -212,6 +213,7 @@ final class Builtin {
 	 *                                       sugarcommerce/geo's by default.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function country( array $settings ): array {
 		$list = static function () use ( $settings ): array {

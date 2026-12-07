@@ -327,6 +327,7 @@ trait Adding {
 	 * @param int    $except A rule not to count: the one being changed.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function taken( string $action, string $type, string $value, int $except = 0 ): bool {
 		if ( $except < 1 ) {
@@ -351,6 +352,7 @@ trait Adding {
 	 * @param string $value  The value, as it would be stored.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function unchanged( int $id, string $action, string $type, string $value ): bool {
 		if ( $id < 1 ) {

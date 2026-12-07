@@ -46,8 +46,16 @@ final class Addresses {
 	 * @since 1.0.0
 	 */
 	public const int MIN_PREFIX_V4 = 8;
+
+	/**
+	 * The narrowest IPv6 prefix a range may have: see MIN_PREFIX_V4.
+	 */
 	public const int MIN_PREFIX_V6 = 16;
-	public const int MAX_SPAN_V4   = 16777216;
+
+	/**
+	 * The most IPv4 addresses a dashed range may span -- a /8's worth.
+	 */
+	public const int MAX_SPAN_V4 = 16777216;
 
 	/**
 	 * What marks a stored value as a range: a prefix, a star, or a dash.

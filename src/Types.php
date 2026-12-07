@@ -375,6 +375,7 @@ final class Types {
 	 * The plugin's types and its settings for each, in its order.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function configured(): array {
 		$configured = [];
@@ -399,6 +400,7 @@ final class Types {
 	 * @param array<string, mixed> $type What was registered.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	private function complete( string $key, array $type ): ?array {
 		$type['matches'] ??= $type['match'] ?? null;
@@ -450,6 +452,7 @@ final class Types {
 	 * @param array<string, mixed> $type The type.
 	 *
 	 * @return callable `( string $typed ): string|WP_Error`
+	 * @since 1.0.0
 	 */
 	private function reader( array $type ): callable {
 		$rules = $this->rules;

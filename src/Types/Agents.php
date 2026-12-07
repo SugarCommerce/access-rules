@@ -113,6 +113,7 @@ final class Agents {
 	 * @param string $text Some text.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function spaced( string $text ): string {
 		return strtolower( trim( (string) preg_replace( '/\s+/', ' ', $text ) ) );

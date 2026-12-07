@@ -251,6 +251,7 @@ final class Emails {
 	 * @param int    $max  The longest a stored value may be.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_hostname( string $name, int $max ): bool {
 		return strlen( $name ) <= $max && Host::is_hostname( $name );

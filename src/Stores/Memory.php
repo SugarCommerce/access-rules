@@ -218,6 +218,7 @@ final class Memory implements Store {
 	 * @param callable $test Given a row.
 	 *
 	 * @return array<int, Rule>
+	 * @since 1.0.0
 	 */
 	private function where( callable $test ): array {
 		return array_values( array_map( [ self::class, 'rule' ], array_filter( $this->rows, $test ) ) );
@@ -229,6 +230,7 @@ final class Memory implements Store {
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return Rule
+	 * @since 1.0.0
 	 */
 	private static function rule( array $row ): Rule {
 		return new Rule( (int) $row['id'], (string) $row['action'], (string) $row['type'], (string) $row['value'], $row );

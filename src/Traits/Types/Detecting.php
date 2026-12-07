@@ -75,6 +75,7 @@ trait Detecting {
 	 * @param string $line One line.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function looks_like_ip( string $line ): bool {
 		$address = Addresses::normalize( $line );
@@ -88,6 +89,7 @@ trait Detecting {
 	 * @param string $line One line.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function is_country( string $line ): bool {
 		$key = $this->key_for( 'country' );
@@ -104,6 +106,7 @@ trait Detecting {
 	 * @param string $kind A built-in kind.
 	 *
 	 * @return string '' when the plugin offers nothing of the kind.
+	 * @since 1.0.0
 	 */
 	private function key_for( string $kind ): string {
 		$types = $this->all();
