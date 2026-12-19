@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\AccessRules\Types;
 
 use SugarCommerce\AccessRules\Refusal;
+use SugarCommerce\Geo\Countries as Geo;
 
 /**
  * The `country` type: a two-letter code, typed as the code or the name.
@@ -30,8 +31,10 @@ final class Countries {
 	/**
 	 * A country as it is stored: its two-letter code, in capitals.
 	 *
-	 * Typed as the code or as the name, since somebody thinking "stop
-	 * Freedonia" is not thinking in ISO 3166.
+	 * Typed as the code, as the name, or as people write it instead -- "UK",
+	 * "Holland", "U.S.A.", "Cote d'Ivoire" (sugarcommerce/geo's
+	 * Countries::get_code()) -- since somebody thinking "stop Freedonia" is
+	 * not thinking in ISO 3166. Only a country the plugin's list has.
 	 *
 	 * @param string                $typed     What was typed.
 	 * @param array<string, string> $countries Code => name.
@@ -53,7 +56,9 @@ final class Countries {
 			}
 		}
 
-		return new Refusal( 'not_country' );
+		$code = (string) Geo::get_code( $typed );
+
+		return isset( $countries[ $code ] ) ? $code : new Refusal( 'not_country' );
 	}
 
 	/**

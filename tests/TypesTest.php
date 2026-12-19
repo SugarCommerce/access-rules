@@ -10,8 +10,11 @@ declare( strict_types=1 );
 namespace SugarCommerce\AccessRules\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SugarCommerce\AccessRules\Refusal;
 use SugarCommerce\AccessRules\Types;
 use SugarCommerce\AccessRules\Types\Builtin;
+use SugarCommerce\AccessRules\Types\Countries;
+use SugarCommerce\Geo\Countries as GeoCountries;
 use WP_Error;
 
 /**
@@ -198,7 +201,35 @@ final class TypesTest extends TestCase {
 			'a country code'        => [ 'GB', 'country' ],
 			'a country by name'     => [ 'France', 'country' ],
 			'a country, any case'   => [ 'united kingdom', 'country' ],
+			'a short form'          => [ 'USA', 'country' ],
+			'another'               => [ 'UAE', 'country' ],
+			'with stops'            => [ 'U.K.', 'country' ],
+			'a name people use'     => [ 'Holland', 'country' ],
+			'capitals, no country'  => [ 'COM', 'tld' ],
+			'a short form, lower'   => [ 'usa', 'tld' ],
 		];
+	}
+
+	/**
+	 * A country is stored as its code, typed as the code, the name, or what
+	 * people write instead ("UK", "Holland") -- but only a country the
+	 * plugin's own list has.
+	 */
+	public function test_a_country_is_typed_as_people_write_it(): void {
+		$countries = GeoCountries::all();
+
+		$this->assertSame( 'GB', Countries::normalize( 'UK', $countries ) );
+		$this->assertSame( 'GB', Countries::normalize( 'england', $countries ) );
+		$this->assertSame( 'NL', Countries::normalize( 'Holland', $countries ) );
+		$this->assertSame( 'US', Countries::normalize( 'U.S.A.', $countries ) );
+		$this->assertSame( 'CI', Countries::normalize( 'Cote d’Ivoire', $countries ) );
+		$this->assertSame( 'FR', Countries::normalize( 'fr', $countries ) );
+
+		// The plugin's list wins: its own name for a country, and no
+		// country it leaves out.
+		$this->assertSame( 'ZZ', Countries::normalize( 'Zedland', [ 'ZZ' => 'Zedland' ] ) );
+		$this->assertInstanceOf( Refusal::class, Countries::normalize( 'UK', [ 'FR' => 'France' ] ) );
+		$this->assertInstanceOf( Refusal::class, Countries::normalize( 'Korea', $countries ) );
 	}
 
 	public function test_a_pasted_line_is_read_as_the_plugins_own_types(): void {

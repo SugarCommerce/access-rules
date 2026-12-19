@@ -30,8 +30,8 @@ trait Detecting {
 	 * `@` in the middle, and only an address parses as one. After that it
 	 * is how the line was written -- two capital letters is how a country
 	 * code is written and `uk` or `.uk` is how an ending is -- so `IO` is
-	 * the British Indian Ocean Territory and `io` is the ending. `AS15169`
-	 * is a network.
+	 * the British Indian Ocean Territory and `io` is the ending, and `USA`
+	 * is a country and `usa` an ending. `AS15169` is a network.
 	 *
 	 * @param string $line One line, as pasted.
 	 *
@@ -58,6 +58,10 @@ trait Detecting {
 			1 === preg_match( '/^AS\s?\d+$/iD', $line )       => 'asn',
 			ctype_digit( $line ) && '' !== $this->key_for( 'asn' ) => 'asn',
 			1 === preg_match( '/^[A-Z]{2}$/', $line )         => 'country',
+
+			// Three capitals that name one -- "USA", "UAE" -- are a country
+			// as written; "COM" is not one, and is an ending.
+			1 === preg_match( '/^[A-Z]{3}$/', $line ) && $this->is_country( $line ) => 'country',
 
 			// A country by its name. No ending is spelt like one, and
 			// "France" read as an ending would block nobody.

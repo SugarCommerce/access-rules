@@ -136,7 +136,7 @@ The built-in kinds, most particular first:
 | `email_pattern` | any of the four | as `Email::matches_pattern()` | not a pattern; not offered unless named |
 | `ip` | `203.0.113.9`, `203.0.113.0/24`, `203.*.113.9`, `a-b` | that address or what is inside | wider than a /8 (IPv4) or /16 (IPv6), a span over 16,777,216, the server itself |
 | `asn` | `AS15169` | that `asn` (`AS15169`, `15169`, `AS15169 Google LLC`); not offered unless named | not a number up to 4294967295; a private or reserved one (below) |
-| `country` | `GB` | that `country` | a code or name not in the list |
+| `country` | `GB`, typed as `GB`, `United Kingdom`, `UK` or `U.K.` (geo's aliases) | that `country` | a code or name not in the list; `Korea` (two countries) |
 | `user_agent` | `python-requests` | any signature containing it | under 4 characters, anything an ordinary browser says |
 
 `email_pattern` and `asn` are not among the defaults. A visitor's network
