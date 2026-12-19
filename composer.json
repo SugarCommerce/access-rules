@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/access-rules",
-  "description": "Block or always allow a visitor by IP address or range, email address, provider or ending, username, country or browser signature -- the rules, the matching and the guards, with the storage left to the plugin.",
+  "description": "Block or allow visitors by IP, email, country or browser.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/access-rules",
