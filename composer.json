@@ -3,7 +3,7 @@
   "description": "Block or allow visitors by IP, email, country or browser.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/access-rules",
+  "homepage": "https://github.com/SugarCommerce/access-rules",
   "authors": [
     {
       "name": "David Sherlock",
@@ -97,7 +97,7 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/access-rules/issues",
-    "source": "https://github.com/sugarcommerce/access-rules"
+    "issues": "https://github.com/SugarCommerce/access-rules/issues",
+    "source": "https://github.com/SugarCommerce/access-rules"
   }
 }
